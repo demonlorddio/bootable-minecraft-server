@@ -10,16 +10,18 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
-    
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
 
-    - name: Set up QEMU
+    - name: Install build dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y qemu-system-x86 qemu-utils xorriso squashfs-tools debootstrap grub2 xorriso mtools
+        sudo apt-get install -y \
+          qemu-system-x86 qemu-utils xorriso squashfs-tools debootstrap \
+          debian-archive-keyring grub-common grub-pc-bin grub-efi-amd64-bin \
+          mtools rsync fakeroot ca-certificates curl
 
     - name: Build Debian root filesystem
       run: |
@@ -28,6 +30,11 @@ jobs:
     - name: Create bootable ISO
       run: |
         sudo ./scripts/create-bootable-iso.sh
+
+    - name: Create persistence image
+      run: |
+        truncate -s 4G persistence.img
+        mkfs.ext4 -q -F -L MC_DATA persistence.img
 
     - name: Upload ISO artifact
       uses: actions/upload-artifact@v4

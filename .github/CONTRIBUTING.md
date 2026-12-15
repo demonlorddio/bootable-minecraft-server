@@ -5,10 +5,12 @@ Thank you for your interest in contributing!
 ## Development Setup
 
 ```bash
-# Clone and install dependencies
-git clone https://github.com/your-username/bootable-minecraft-server.git
+# Clone
+git clone https://github.com/demonlorddio/bootable-minecraft-server.git
 cd bootable-minecraft-server
-sudo pacman -S --needed debootstrap grub libisoburn squashfs-tools fakeroot rsync qemu-system-x86 mtools
+
+# Install dependencies (CachyOS/Arch)
+./scripts/install-build-deps.sh
 
 # Build and test
 sudo ./scripts/build-debian-base.sh
@@ -16,31 +18,35 @@ sudo ./scripts/create-bootable-iso.sh
 ./scripts/test-vm.sh
 ```
 
+For Debian/Ubuntu, install the packages listed in `README.md`.
+
 ## Making Changes
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/my-feature`
-3. Make your changes
-4. Run `bash -n scripts/*.sh` to verify syntax
-5. Commit: `git commit -m "Add my feature"`
-6. Push: `git push origin feature/my-feature`
-7. Submit pull request
+1. Fork the repository.
+2. Create a feature branch: `git checkout -b feature/my-feature`.
+3. Make your changes.
+4. Run `bash -n scripts/*.sh` to check shell syntax.
+5. Test the ISO with `./scripts/test-vm.sh`.
+6. Commit, push, and open a pull request.
 
 ## Code Style
 
-- Bash scripts: Use `set -e` for error handling
-- Functions: Use lowercase with hyphens
-- Comments: Explain "why", not "what"
+- Bash scripts: use `set -e` for error handling.
+- Comments: explain why, not what.
+- Keep big build outputs (`*.iso`, `*.img`, `vm/`, `iso/rootfs-debian/`) out of commits.
 
 ## Files to Include/Exclude
 
 Include:
-- `scripts/*.sh` - Build and test scripts
-- `build-assets/` - Binaries, JARs, resources
-- `REBUILD_GUIDE.md` - Documentation
-- `.github/workflows/` - CI configuration
 
-Exclude (in .gitignore):
-- `*.iso`, `*.img` - Large build artifacts
-- `iso/rootfs-debian/` - Created by build
-- `.horizon/` - Local data
+- `scripts/*.sh` - Build, test, and VM scripts
+- `build-assets/` - Binaries, JARs, resources
+- Documentation (`.md` files) and `.github/`
+
+Exclude (ignored by `.gitignore`):
+
+- `*.iso`, `*.img`, `persistence.img` - build artifacts
+- `iso/rootfs-debian/`, `iso/work/` - created by the build
+- `vm/` - VM pid and serial log
+- `iso/minecraft-rootfs.tar.gz` - legacy large archive
+- `.horizon/` - local data

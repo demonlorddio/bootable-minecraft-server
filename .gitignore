@@ -22,11 +22,17 @@ __pycache__/
 .idea/
 *.code-workspace
 
-# Persistence and logs (should be in .git but excluded from repo)
+# Persistence and logs
 server-data/
 server-config/
 pkgs/
 persistence.img
+
+# VM runtime files (pid and serial log)
+vm/
+
+# Legacy large rootfs archive
+iso/minecraft-rootfs.tar.gz
 
 # Note: build-assets/ contains Horizon binaries and Minecraft JARs
 # These are included in the repo for build purposes but may need
