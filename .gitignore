@@ -1,0 +1,36 @@
+# OS files and build artifacts
+*.iso
+*.img
+.horizon/
+*.log
+*.bak
+
+# Build artifacts
+iso/rootfs-debian/
+iso/work/
+tmp/
+
+# Cache
+*.pyc
+__pycache__/
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
+
+# Persistence and logs (should be in .git but excluded from repo)
+server-data/
+server-config/
+pkgs/
+persistence.img
+
+# Note: build-assets/ contains Horizon binaries and Minecraft JARs
+# These are included in the repo for build purposes but may need
+# to be downloaded separately depending on license concerns
+# - build-assets/binaries/ - Horizon CLI tools (allowed)
+# - build-assets/jars/ - Minecraft JARs (may need manual download)
+# - build-assets/resources/ - Prepared game resources (includes Minecraft assets)

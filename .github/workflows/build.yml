@@ -1,0 +1,44 @@
+name: Build Bootable Minecraft Server ISO
+
+on:
+  push:
+    branches: [ main, master, build ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up QEMU
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y qemu-system-x86 qemu-utils xorriso squashfs-tools debootstrap grub2 xorriso mtools
+
+    - name: Build Debian root filesystem
+      run: |
+        sudo ./scripts/build-debian-base.sh
+
+    - name: Create bootable ISO
+      run: |
+        sudo ./scripts/create-bootable-iso.sh
+
+    - name: Upload ISO artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: bootable-minecraft-server
+        path: bootable-minecraft-server.iso
+        retention-days: 7
+
+    - name: Upload persistence image
+      uses: actions/upload-artifact@v4
+      with:
+        name: persistence-image
+        path: persistence.img
+        retention-days: 7

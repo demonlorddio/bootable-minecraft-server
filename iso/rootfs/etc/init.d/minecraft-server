@@ -1,0 +1,47 @@
+#!/sbin/openrc-run
+# Horizon Minecraft Server
+
+command="/opt/minecraft/horizon-server"
+command_args="start"
+command_user="minecraft:minecraft"
+pidfile="/var/run/minecraft-server.pid"
+output_log="/var/log/minecraft/logs/server.log"
+error_log="/var/log/minecraft/logs/server.log"
+
+depend() {
+    need net
+    use dns
+}
+
+start_pre() {
+    # Mount pseudo-filesystems
+    mount -t proc /proc /proc 2>/dev/null || true
+    mount -t sysfs /sys /sys 2>/dev/null || true
+    mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
+    
+    # Create necessary directories
+    mkdir -p /var/lib/minecraft/world
+    mkdir -p /var/log/minecraft/logs
+    mkdir -p /var/run/minecraft
+    
+    # Set permissions
+    chown -R root:root /var/lib/minecraft 2>/dev/null || true
+    chown -R root:root /var/log/minecraft 2>/dev/null || true
+    
+    # Initialize server if not done
+    if [ ! -f /var/lib/minecraft/.initialized ]; then
+        einfo "Initializing Minecraft server..."
+        cd /var/lib/minecraft
+        $command init --eula --world HorizonWorld --port 25565 --whitelist --yes 2>/dev/null || true
+        touch /var/lib/minecraft/.initialized
+    fi
+}
+
+stop() {
+    einfo "Stopping Minecraft server..."
+    $command stop
+}
+
+status() {
+    $command status
+}

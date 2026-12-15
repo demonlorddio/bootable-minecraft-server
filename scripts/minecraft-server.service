@@ -1,0 +1,29 @@
+[Unit]
+Description=Horizon Minecraft Server
+Documentation=https://playhorizon.dev
+After=network.target network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=minecraft
+Group=minecraft
+WorkingDirectory=/var/lib/minecraft
+ExecStart=/opt/minecraft/horizon-server run
+ExecStop=/opt/minecraft/horizon-server stop
+Restart=on-failure
+RestartSec=10
+
+# Security settings
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/minecraft /var/log/minecraft
+PrivateTmp=true
+
+# Resource limits
+LimitNOFILE=65536
+TasksMax=infinity
+
+[Install]
+WantedBy=multi-user.target
