@@ -1,5 +1,7 @@
 # Building the Bootable Horizon Minecraft Server ISO
 
+> **Historical note:** This document is out of date. It describes an Alpine Linux and Java 25 build. The current build uses Debian 12 and native Rust Horizon (no Java). See [README.md](README.md) for current steps.
+
 This document provides detailed instructions for building a bootable Alpine Linux ISO that can run on any laptop via Ventoy USB.
 
 ## Prerequisites

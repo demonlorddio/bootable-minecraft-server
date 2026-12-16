@@ -1,5 +1,7 @@
 # Bootable Horizon Minecraft Server - Build Instructions
 
+> **Historical note:** Parts of this document are out of date. See [README.md](README.md) for current build steps.
+
 ## Prerequisites
 
 **Build Machine Requirements:**

@@ -1,8 +1,10 @@
 # Bootable Horizon Minecraft Server - Ventoy Setup
 
+> **Note:** Some file names and steps here are older than the current build. The current image is a Debian 12 live ISO (`bootable-minecraft-server.iso`) and Horizon is a native Rust server for Minecraft: Java Edition 26.3 (no Java). See [README.md](README.md) for current facts.
+
 ## Overview
 
-This is a bootable Linux-based Minecraft server using Horizon, a Rust-based Minecraft server that implements Java Edition 26.3 (Minecraft 1.20.1+).
+This is a bootable Linux-based Minecraft server using Horizon, a native Rust server for Minecraft: Java Edition 26.3. It does not need Java.
 
 ## Files
 
@@ -46,16 +48,16 @@ fi
 /opt/minecraft/horizon-ctl stop
 
 # Check status
-/opt/minecraft/horizon-ctl status
+/opt/minecraft/horizon-server --dir /var/lib/minecraft status
 
 # View logs
-/opt/minecraft/horizon-ctl logs -f
+/opt/minecraft/horizon-server --dir /var/lib/minecraft logs -f
 
 # Add player to whitelist
-/opt/minecraft/horizon-ctl whitelist add PlayerName
+/opt/minecraft/horizon-server --dir /var/lib/minecraft whitelist add PlayerName
 
 # Make player operator
-/opt/minecraft/horizon-ctl op PlayerName
+/opt/minecraft/horizon-server --dir /var/lib/minecraft op PlayerName
 
 # Get web panel link
 /opt/minecraft/horizon-ctl panel
@@ -112,9 +114,6 @@ mkfs.ext4 persistence.img
 
 ### Server won't start
 ```bash
-# Check if Java is installed
-java -version
-
 # Check binaries
 ls -la /opt/minecraft/
 

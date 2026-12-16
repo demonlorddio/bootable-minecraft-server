@@ -1,5 +1,7 @@
 # Bootable Horizon Minecraft Server - Build Blueprint
 
+> **Historical note:** This blueprint is out of date. It describes Alpine Linux and a Java 25 runtime. The current build uses Debian 12, and Horizon is native Rust with no Java. See [../README.md](../README.md).
+
 ## Project Objective
 
 Create a **bootable Alpine Linux live USB** that can be used with **Ventoy** to host a **Horizon Rust-based Minecraft server**. The solution must be portable across varying hardware configurations (different CPUs, GPUs, RAM) with persistent data storage and cross-play support.

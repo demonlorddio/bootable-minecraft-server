@@ -1,5 +1,7 @@
 # ReBuild Guide: Bootable Horizon Minecraft Server
 
+> **Historical note:** Parts of this guide are out of date. It mentions Minecraft JARs and old file names. Horizon is a native Rust server (no Java), and the current build helper is `scripts/build-debian-base.sh`. See [README.md](README.md).
+
 ## Current State (Verified Working)
 
 ### ✅ What Works

@@ -11,12 +11,16 @@ cracked players (including TLauncher users) to join your server.
 
 Your server is **already configured** for cracked players:
 
-### server.toml (in iso/rootfs/etc/minecraft/server.toml):
+### server.toml (at `/var/lib/minecraft/server.toml` on the `MC_DATA` disk):
 ```toml
-online_mode = false
-host = "0.0.0.0"
+[server]
 port = 25565
+bind = ""
+online_mode = false
+whitelist = false
 ```
+
+The ISO seed file is `iso/rootfs/var/lib/minecraft/server.toml`.
 
 ### What `online_mode = false` Does:
 
@@ -59,24 +63,27 @@ port = 25565
 
 ```bash
 # Add a cracked player to whitelist
-/opt/minecraft/horizon-ctl whitelist add TLauncherUser
+/opt/minecraft/horizon-server --dir /var/lib/minecraft whitelist add TLauncherUser
 
 # List whitelisted players
-/opt/minecraft/horizon-ctl whitelist list
+/opt/minecraft/horizon-server --dir /var/lib/minecraft whitelist list
 
 # Remove from whitelist
-/opt/minecraft/horizon-ctl whitelist remove TLauncherUser
+/opt/minecraft/horizon-server --dir /var/lib/minecraft whitelist remove TLauncherUser
 ```
 
 ### Make Operator:
 
 ```bash
 # Give operator privileges
-/opt/minecraft/horizon-ctl op TLauncherUser
+/opt/minecraft/horizon-server --dir /var/lib/minecraft op TLauncherUser
 
 # Remove operator
-/opt/minecraft/horizon-ctl deop TLauncherUser
+/opt/minecraft/horizon-server --dir /var/lib/minecraft deop TLauncherUser
 ```
+
+`horizon-ctl` is for the Horizon game client, not for server admin. Use
+`horizon-server` or the server console for admin commands.
 
 ---
 
@@ -123,11 +130,11 @@ upgrade to **online_mode = true** with Microsoft account authentication.
 ### 1. **Use Whitelist** (Recommended)
 ```bash
 # Only allow specific players
-/opt/minecraft/horizon-ctl whitelist add Friend1
-/opt/minecraft/horizon-ctl whitelist add Friend2
+/opt/minecraft/horizon-server --dir /var/lib/minecraft whitelist add Friend1
+/opt/minecraft/horizon-server --dir /var/lib/minecraft whitelist add Friend2
 
 # Disable whitelist when done
-/opt/minecraft/horizon-ctl whitelist off
+/opt/minecraft/horizon-server --dir /var/lib/minecraft whitelist off
 ```
 
 ### 2. **Set Player Limits**
@@ -228,10 +235,10 @@ Avoid: Special characters, emojis, or very long names
 # Minecraft Java: Multiplayer → Direct Connect → your-ip:25565
 
 # To add whitelisted players:
-/opt/minecraft/horizon-ctl whitelist add YourFriendName
+/opt/minecraft/horizon-server --dir /var/lib/minecraft whitelist add YourFriendName
 
 # To make someone operator:
-/opt/minecraft/horizon-ctl op YourFriendName
+/opt/minecraft/horizon-server --dir /var/lib/minecraft op YourFriendName
 ```
 
 ---

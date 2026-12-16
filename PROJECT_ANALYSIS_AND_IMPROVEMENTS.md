@@ -1,5 +1,7 @@
 # Bootable Horizon Minecraft Server - Analysis & Improvements
 
+> **Historical note:** This analysis is out of date. It says the base is Alpine Linux; the current base is Debian 12 and Horizon is native Rust (no Java). See [README.md](README.md).
+
 ## Project Overview Analysis
 
 ### Current State: ✅ COMPLETE

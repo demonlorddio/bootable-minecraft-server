@@ -1,5 +1,7 @@
 # Bootable Horizon Minecraft Server - Final Summary
 
+> **Historical note:** This summary is out of date. See [README.md](README.md) for current facts.
+
 ## Work Completed
 
 ### ✅ All Code Fixes Applied

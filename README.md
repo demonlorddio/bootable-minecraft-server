@@ -1,6 +1,6 @@
 # Bootable Horizon Minecraft Server
 
-A bootable Debian 12 live ISO that runs the [Horizon](https://github.com/horizonmc/horizon) Minecraft server on any x86-64 laptop or virtual machine.
+A bootable Debian 12 live ISO that runs the [Horizon](https://github.com/horizon-rust/horizon) Minecraft server on any x86-64 laptop or virtual machine. Horizon is a native Rust rewrite of Minecraft: Java Edition 26.3. It does not need Java.
 
 The server runs on port `25565` and uses a separate ext4 disk labeled `MC_DATA` for the world, config, and logs.
 You can boot the ISO from a Ventoy USB drive, or run it as a QEMU/KVM virtual machine on your own laptop.
@@ -14,7 +14,7 @@ You can boot the ISO from a Ventoy USB drive, or run it as a QEMU/KVM virtual ma
 
 ## Features
 
-- **Horizon Minecraft Server** - native x86-64 server with the Horizon web panel.
+- **Horizon Minecraft Server** - native Rust x86-64 server (no Java runtime) with the Horizon web panel.
 - **Cracked/TLauncher support** - `online_mode = false` and `whitelist = false` by default.
 - **playit.gg agent** - included for public access without port forwarding. Needs first-run setup.
 - **Web management panel** - `http://127.0.0.1:8130` inside the guest.
@@ -120,7 +120,7 @@ difficulty = "easy"
 
 With `online_mode = false`, player names are not verified. Anyone who knows the address can join under any name, and admin rights attach to the name in `ops.json`.
 
-Default settings in this repo use `online_mode = false` and `whitelist = false` for easy testing with cracked clients. Turn the whitelist on before you share a public address widely. To add a player to the whitelist, use the server console or `horizon-ctl` inside the guest.
+Default settings in this repo use `online_mode = false` and `whitelist = false` for easy testing with cracked clients. Turn the whitelist on before you share a public address widely. To add a player to the whitelist, use the server console or `horizon-server --dir /var/lib/minecraft whitelist add NAME` inside the guest.
 
 ### Web panel
 
@@ -141,7 +141,7 @@ The pre-installed service is `playit.service`. See `REBUILD_GUIDE.md` for more d
 ## Directory Structure
 
 ```
-├── build-assets/        # Horizon binaries, Minecraft JARs, game resources
+├── build-assets/        # Horizon binaries and prepared game resources
 ├── docs/                # Architecture, cross-play, Geyser notes
 ├── iso/
 │   └── rootfs/          # Source rootfs files used for the build
@@ -158,7 +158,7 @@ The pre-installed service is `playit.service`. See `REBUILD_GUIDE.md` for more d
 - **Build host**: Debian/Ubuntu or Arch-based Linux, root for the build scripts
 - **VM mode**: `/dev/kvm` and QEMU
 - **Ventoy**: GPT partition table on the USB drive
-- **Game**: Minecraft Java Edition compatible with Horizon protocol 26.3
+- **Game**: Minecraft: Java Edition 26.3 clients (Horizon implements that version natively)
 
 ## Documentation
 
@@ -167,7 +167,10 @@ The pre-installed service is `playit.service`. See `REBUILD_GUIDE.md` for more d
 - [README_VENTOY.md](README_VENTOY.md) - Ventoy setup
 - [CRACKED_PLAYERS.md](CRACKED_PLAYERS.md) - Cracked client notes
 - [GLOBAL_ACCESS.md](GLOBAL_ACCESS.md) - Public access notes
-- [docs/CROSS_PLAY.md](docs/CROSS_PLAY.md) - Java and Bedrock notes
+- [docs/HOSTING_PLAN.md](docs/HOSTING_PLAN.md) - Hosting service design: Horizon-only first, other engines later
+- [docs/CROSS_PLAY.md](docs/CROSS_PLAY.md) - Cross-play notes (older notes; Bedrock needs Geyser, add later)
+
+Older root-level planning docs (`BUILD.md`, `REBUILD_GUIDE.md`, `FINAL_*.md`, and similar) are historical. Some of them mention Alpine Linux, Java 25, or Minecraft JAR files. The current base is Debian 12, and Horizon is a native Rust program with no Java.
 
 ## GitHub Actions
 
@@ -181,7 +184,7 @@ The workflow in `.github/workflows/build.yml` builds the ISO and a 4 GB persiste
 
 ## Credits
 
-- [Horizon Minecraft](https://github.com/horizonmc/horizon) - Minecraft server
+- [Horizon](https://github.com/horizon-rust/horizon) - Minecraft server
 - [Debian](https://www.debian.org) - Base operating system
 - [Ventoy](https://www.ventoy.net) - Bootable USB tool
 - [playit.gg](https://playit.gg) - NAT traversal

@@ -1,5 +1,7 @@
 # Ready to Build - Bootable Horizon Minecraft Server
 
+> **Historical note:** This checklist is out of date. See [README.md](README.md) for current steps.
+
 ## Summary of Work Completed
 
 ### ✅ All Code Fixes Applied

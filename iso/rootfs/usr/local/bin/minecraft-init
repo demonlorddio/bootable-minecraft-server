@@ -2,70 +2,25 @@
 set -e
 
 MINECRAFT_DIR="/var/lib/minecraft"
-HORIZON_CTL="/opt/minecraft/horizon-ctl"
 HORIZON_SERVER="/opt/minecraft/horizon-server"
-LOG_DIR="/var/log/minecraft"
-CONFIG_DIR="/etc/minecraft"
-
-# Mount necessary filesystems
-mount -t proc proc /proc 2>/dev/null || true
-mount -t sysfs sysfs /sys 2>/dev/null || true
-mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
-mount -t tmpfs tmpfs /run 2>/dev/null || true
-
-# Create necessary directories
-mkdir -p "$MINECRAFT_DIR" "$LOG_DIR" "$LOG_DIR/logs" "$CONFIG_DIR" /var/run
 
 # Initialize server if not already done
 if [ ! -f "$MINECRAFT_DIR/.initialized" ]; then
     echo "Initializing Minecraft server..."
     cd "$MINECRAFT_DIR"
-    
-    # Create config if not exists
-    if [ ! -f "$CONFIG_DIR/server.toml" ]; then
-        cat > "$CONFIG_DIR/server.toml" << 'CONFEOF'
-world = "HorizonWorld"
-port = 25565
-host = "0.0.0.0"
-difficulty = "medium"
-online_mode = true
-max_players = 20
-view_distance = 10
-simulation_distance = 8
-spawn_protection = true
-whitelist = true
-log_level = "info"
-CONFEOF
-    fi
-    
-    # Run horizon-server init
     if [ -x "$HORIZON_SERVER" ]; then
-        # Check if we need JRE
-        if command -v java >/dev/null 2>&1; then
-            "$HORIZON_SERVER" init --eula --world "HorizonWorld" --port 25565 --whitelist --yes
-        else
-            # Create minimal EULA and placeholder
-            echo "eula=true" > "$MINECRAFT_DIR/eula.txt"
-        fi
+        "$HORIZON_SERVER" init --eula --world "HorizonWorld" --port 25565 --whitelist --yes
     fi
-    
     touch "$MINECRAFT_DIR/.initialized"
 fi
 
 # Start the server
 echo "Starting Horizon Minecraft Server..."
 cd "$MINECRAFT_DIR"
-
-# Check for Java
-if command -v java >/dev/null 2>&1; then
+if [ -x "$HORIZON_SERVER" ]; then
     exec "$HORIZON_SERVER" start
 else
-    # Run in foreground mode (will need Java from host or container)
-    if [ -x "$HORIZON_SERVER" ]; then
-        exec "$HORIZON_SERVER" start
-    else
-        echo "ERROR: horizon-server binary not found or not executable"
-        echo "HORIZON_SERVER=$HORIZON_SERVER"
-        exit 1
-    fi
+    echo "ERROR: horizon-server binary not found or not executable"
+    echo "HORIZON_SERVER=$HORIZON_SERVER"
+    exit 1
 fi

@@ -1,5 +1,7 @@
 # Ventoy Setup Instructions for Bootable Minecraft Server
 
+> **Note:** Some file names and commands here are older than the current build. The current image is a Debian 12 live ISO and Horizon is a native Rust server (no Java, no JVM settings). For RAM tuning, edit `view_distance` and `simulation_distance` in `server.toml`. See [README.md](README.md).
+
 ## Overview
 
 This bootable Linux system runs the Horizon Rust-based Minecraft server. It can be booted from any x86_64 laptop via Ventoy USB.
@@ -163,9 +165,9 @@ iptables -A INPUT -p tcp --dport 8130 -j ACCEPT
 /opt/minecraft/horizon-server status
 
 # Player management
-/opt/minecraft/horizon-server init --whitelist --player "Name1" --op "Name1" --yes
-/opt/minecraft/horizon-ctl whitelist add PlayerName
-/opt/minecraft/horizon-ctl op PlayerName
+/opt/minecraft/horizon-server --dir /var/lib/minecraft init --whitelist --player "Name1" --op "Name1" --yes
+/opt/minecraft/horizon-server --dir /var/lib/minecraft whitelist add PlayerName
+/opt/minecraft/horizon-server --dir /var/lib/minecraft op PlayerName
 
 # Console commands
 /opt/minecraft/horizon-server cmd "say Hello World"
@@ -196,9 +198,6 @@ iptables -A INPUT -p tcp --dport 8130 -j ACCEPT
 
 ### Server won't start
 ```bash
-# Check if Java is installed
-java -version
-
 # Check binaries
 ls -la /opt/minecraft/
 
@@ -231,16 +230,12 @@ chmod +x /opt/minecraft/horizon-*
 
 ## Performance Tuning
 
-### For Low Memory Systems (2GB RAM)
-```bash
-# Reduce JVM memory
-/opt/minecraft/horizon-server config set jvm.xms=256m jvm.xmx=768m
-```
+Horizon does not use Java, so there are no JVM memory flags. Tune the world
+settings in `server.toml` instead:
 
-### For Better Performance (4GB+ RAM)
 ```bash
-# Increase JVM memory
-/opt/minecraft/horizon-server config set jvm.xms=512m jvm.xmx=2048m
+# Lower view distance to use less RAM and CPU
+/opt/minecraft/horizon-server --dir /var/lib/minecraft config set server.view_distance=8 server.simulation_distance=6
 ```
 
 ## Files on USB

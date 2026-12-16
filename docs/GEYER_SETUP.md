@@ -1,5 +1,7 @@
 # GeyserMC Setup for Bedrock Cross-Play
 
+> **Note:** This is an older note and it is not tested. Horizon is native Rust for Minecraft: Java Edition 26.3, so Geyser needs a compatible protocol and Java. Bedrock support belongs to the later multi-engine plan in [HOSTING_PLAN.md](HOSTING_PLAN.md).
+
 This document explains how to add Bedrock Edition (console/mobile) cross-play support using GeyserMC.
 
 ## Overview

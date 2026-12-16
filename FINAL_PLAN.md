@@ -1,5 +1,7 @@
 # Bootable Horizon Minecraft Server - Final Build Plan
 
+> **Historical note:** This plan is out of date. See [README.md](README.md) for current facts.
+
 ## What Has Been Done
 
 ### Research Completed

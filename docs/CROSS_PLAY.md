@@ -1,5 +1,7 @@
 # Cross-Play Compatibility
 
+> **Note:** This is an older note. Horizon is native Rust for Minecraft: Java Edition 26.3 and does not speak Bedrock directly. Bedrock needs a proxy such as Geyser, which is not tested with Horizon and belongs to the later multi-engine plan in [HOSTING_PLAN.md](HOSTING_PLAN.md).
+
 ## Overview
 
 The Horizon server uses standard Minecraft Java Edition protocol 26.3, which enables cross-play with various Minecraft platforms.
