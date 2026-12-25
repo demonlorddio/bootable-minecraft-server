@@ -15,6 +15,7 @@ while true; do
     if [ -n "$url" ]; then
       printf "%s\n" "$url" > "$ADDR"
       echo "[$(date -u +%FT%TZ)] public address: $url" >> "$LOG"
+      [ -x /usr/local/sbin/mc-dns-update.sh ] && /usr/local/sbin/mc-dns-update.sh
     fi
   done
   echo "[$(date -u +%FT%TZ)] tunnel closed, reconnecting" >> "$LOG"

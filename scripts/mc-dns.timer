@@ -1,0 +1,11 @@
+[Unit]
+Description=Retry Minecraft DNS name update every 5 minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+AccuracySec=30s
+Unit=mc-dns.service
+
+[Install]
+WantedBy=timers.target

@@ -47,6 +47,25 @@ systemctl restart mc-tunnel       # get a new address now
 
 Because the free address changes each hour, tell your friends the new one, or use Pinggy Pro (paid) or a VPS for a fixed address.
 
+## Fixed name with a free deSEC domain
+
+Pinggy free gives no fixed address. A free DNS name in front of the tunnel gives a fixed name for friends:
+
+1. Register a free account at `https://desec.io/signup` and choose "Register a new domain under dedyn.io". Pick a name like `myname.dedyn.io`. Confirm the email link.
+2. Create an API token in the deSEC account page.
+3. On the VM, write `/etc/mc-dns.conf` with `chmod 600`:
+
+```bash
+DESEC_TOKEN=your-token
+MC_DOMAIN=myname.dedyn.io
+```
+
+4. The `mc-dns.timer` service runs `/usr/local/sbin/mc-dns-update.sh` every 5 minutes, and the tunnel script also calls it after each new address. The script sets the SRV record `_minecraft._tcp.<MC_DOMAIN>` to `0 0 <port> <pinggy host>.`
+
+Friends type only `myname.dedyn.io` in Minecraft, with no port. The Minecraft client looks up the SRV record and connects to the current Pinggy host and port. The record has a 60-second TTL.
+
+Repo copies: `scripts/mc-dns-update.sh`, `scripts/mc-dns.service`, `scripts/mc-dns.timer`.
+
 ## Tailscale watchdog
 
 The Tailscale link from the VM to the laptop sometimes stalled until `tailscaled` restarted. A watchdog now checks every 30 seconds:

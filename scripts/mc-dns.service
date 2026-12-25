@@ -1,0 +1,8 @@
+[Unit]
+Description=Update Minecraft DNS name (deSEC SRV) for the current tunnel address
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/mc-dns-update.sh

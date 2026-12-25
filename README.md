@@ -100,6 +100,7 @@ See `README_VENTOY.md` and `VENTOY_SETUP.md` for details.
 | `scripts/mc-tunnel-pinggy.sh` | Runs a free Pinggy TCP tunnel to port 25565 and reconnects on drop |
 | `scripts/mc-tunnel.service` | systemd service for the Pinggy tunnel |
 | `scripts/ts-watchdog.sh`, `scripts/ts-watchdog.*` | Restarts `tailscaled` when the Tailscale link stalls |
+| `scripts/mc-dns-update.sh`, `scripts/mc-dns.*` | Point a fixed deSEC name at the current Pinggy tunnel with an SRV record |
 | `scripts/quick-flash.sh`, `scripts/wipe-and-flash.sh` | Write the ISO to a USB drive |
 
 ## Configuration
@@ -158,6 +159,15 @@ ssh -p 443 -R0:127.0.0.1:25565 tcp@free.pinggy.io
 ```
 
 Install `scripts/mc-tunnel-pinggy.sh` as `/usr/local/sbin/mc-tunnel-pinggy.sh` and `scripts/mc-tunnel.service` in `/etc/systemd/system/`, then `systemctl enable --now mc-tunnel.service`. Friends join with the host and port from `/run/mc-tunnel-address`; the address changes each time the tunnel restarts.
+
+The address changes, but the name can stay the same. Install `scripts/mc-dns-update.sh` as `/usr/local/sbin/mc-dns-update.sh` and `scripts/mc-dns.service` and `scripts/mc-dns.timer` in `/etc/systemd/system/`. Put a deSEC API token and a free `dedyn.io` name in `/etc/mc-dns.conf`:
+
+```bash
+DESEC_TOKEN=your-token
+MC_DOMAIN=myname.dedyn.io
+```
+
+The script sets the SRV record `_minecraft._tcp.<MC_DOMAIN>` to the current Pinggy host and port. It runs after each tunnel start and every 5 minutes. Friends then type only `myname.dedyn.io` in Minecraft. Minecraft clients look up the SRV record and find the new port by themselves.
 
 See `docs/REMOTE_VM_REPORT.md` for the full report: what we tried, why playit and ngrok TCP failed, and the Tailscale link watchdog (`scripts/ts-watchdog.*`).
 
