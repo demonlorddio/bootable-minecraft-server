@@ -361,7 +361,7 @@ fi
 
 # Create live configuration
 cat > "$DEBIAN_ROOTFS/live/config" << 'LIVE_EOF'
-boot=live components quiet splash
+boot=live components
 LIVE_EOF
 
 echo ""

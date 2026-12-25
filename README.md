@@ -10,13 +10,13 @@ You can boot the ISO from a Ventoy USB drive, or run it as a QEMU/KVM virtual ma
 - Tested in QEMU/KVM on Debian 12 with a real Minecraft client.
 - A player joined, played, and got admin rights. See `CRACKED_PLAYERS.md` for cracked-client notes.
 - Ventoy USB boot on real hardware is not tested yet.
-- playit.gg public access needs a one-time signup with your own secret.
+- Public access without port forwarding: Tailscale share, or a free Pinggy TCP tunnel service (`docs/REMOTE_VM_REPORT.md`). Host-side playit.gg setup is included too.
 
 ## Features
 
 - **Horizon Minecraft Server** - native Rust x86-64 server (no Java runtime) with the Horizon web panel.
 - **Cracked/TLauncher support** - `online_mode = false` and `whitelist = false` by default.
-- **playit.gg agent** - included for public access without port forwarding. Needs first-run setup.
+- **Public access tunnels** - Tailscale, a free Pinggy TCP tunnel service, a host-side playit.gg setup script, and an ngrok option (ngrok TCP needs a card on free accounts).
 - **Web management panel** - `http://127.0.0.1:8130` inside the guest.
 - **Persistent storage** - 4 GB ext4 disk labeled `MC_DATA`.
 - **Wi-Fi ready** - NetworkManager and firmware packages included.
@@ -96,6 +96,11 @@ See `README_VENTOY.md` and `VENTOY_SETUP.md` for details.
 | `scripts/stop-vm-server.sh` | Stops the VM server |
 | `scripts/install-build-deps.sh` | Installs build dependencies on CachyOS/Arch |
 | `scripts/sync-binaries.sh` | Copies Horizon binaries into `build-assets/` |
+| `scripts/setup-playit.sh` | Sets up the playit.gg agent on the host for a local QEMU VM |
+| `scripts/mc-tunnel-pinggy.sh` | Runs a free Pinggy TCP tunnel to port 25565 and reconnects on drop |
+| `scripts/mc-tunnel.service` | systemd service for the Pinggy tunnel |
+| `scripts/ts-watchdog.sh`, `scripts/ts-watchdog.*` | Restarts `tailscaled` when the Tailscale link stalls |
+| `scripts/quick-flash.sh`, `scripts/wipe-and-flash.sh` | Write the ISO to a USB drive |
 
 ## Configuration
 
@@ -128,15 +133,33 @@ The Horizon panel runs at `http://127.0.0.1:8130` inside the guest. It accepts l
 
 ### playit.gg public access
 
-The guest includes the playit.gg agent. First-time setup needs easy manual steps. Run them inside the guest:
+Run the playit.gg agent on the host, not in the guest. The agent sends a public playit.gg address to `127.0.0.1:25565`, where the VM publishes the server.
+
+1. Start the VM with `./scripts/run-vm-server.sh`.
+2. Run the setup script:
 
 ```bash
-sudo systemctl stop playit
-playit        # follow the signup link and save your secret
-sudo systemctl start playit
+./scripts/setup-playit.sh
 ```
 
-The pre-installed service is `playit.service`. See `REBUILD_GUIDE.md` for more detail.
+3. Open the claim link that the script prints. Sign in to playit.gg and approve the agent.
+4. Verify your email on playit.gg if the script asks for it.
+
+The script saves the agent secret to `~/.config/playit_gg/playit.toml`, starts a user service named `playit.service`, and adds a Minecraft Java tunnel to `127.0.0.1:25565`. The guest also includes a playit agent, but it stays idle without a secret.
+
+Some networks block UDP to playit's servers, and then the agent times out. If that happens, use the Pinggy tunnel below.
+
+### Free public TCP tunnel (no account, no card)
+
+For a remote VM with no public IP, a free Pinggy tunnel works over plain TCP on port 443. The helper script keeps it running, reconnects when the 60-minute session ends, and writes the current address to `/run/mc-tunnel-address`:
+
+```bash
+ssh -p 443 -R0:127.0.0.1:25565 tcp@free.pinggy.io
+```
+
+Install `scripts/mc-tunnel-pinggy.sh` as `/usr/local/sbin/mc-tunnel-pinggy.sh` and `scripts/mc-tunnel.service` in `/etc/systemd/system/`, then `systemctl enable --now mc-tunnel.service`. Friends join with the host and port from `/run/mc-tunnel-address`; the address changes each time the tunnel restarts.
+
+See `docs/REMOTE_VM_REPORT.md` for the full report: what we tried, why playit and ngrok TCP failed, and the Tailscale link watchdog (`scripts/ts-watchdog.*`).
 
 ## Directory Structure
 
@@ -167,6 +190,7 @@ The pre-installed service is `playit.service`. See `REBUILD_GUIDE.md` for more d
 - [README_VENTOY.md](README_VENTOY.md) - Ventoy setup
 - [CRACKED_PLAYERS.md](CRACKED_PLAYERS.md) - Cracked client notes
 - [GLOBAL_ACCESS.md](GLOBAL_ACCESS.md) - Public access notes
+- [docs/REMOTE_VM_REPORT.md](docs/REMOTE_VM_REPORT.md) - Remote VM report: Horizon on a NAT-only cloud VM, Tailscale, playit, ngrok and Pinggy tunnel results
 - [docs/HOSTING_PLAN.md](docs/HOSTING_PLAN.md) - Hosting service design: Horizon-only first, other engines later
 - [docs/CROSS_PLAY.md](docs/CROSS_PLAY.md) - Cross-play notes (older notes; Bedrock needs Geyser, add later)
 

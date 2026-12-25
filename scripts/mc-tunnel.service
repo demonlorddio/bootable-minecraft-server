@@ -1,0 +1,12 @@
+[Unit]
+Description=Minecraft public TCP tunnel (Pinggy)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/sbin/mc-tunnel-pinggy.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

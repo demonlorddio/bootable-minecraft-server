@@ -136,3 +136,78 @@ ss -tlnp | grep 25565
 chown -R root:root /var/lib/minecraft
 chmod +x /opt/minecraft/horizon-*
 ```
+
+# USB Flash Drive Instructions
+
+## Quick Flash (Recommended)
+
+The simplest method uses `dd` via the included script:
+
+```bash
+cd /home/dio/bootable-minecraft-server
+
+# 1. Identify your USB device
+lsblk -o NAME,SIZE,MODEL
+
+# 2. Run the flash script (replace /dev/sdX with your USB)
+./scripts/quick-flash.sh /dev/sdX
+```
+
+## Advanced Flash
+
+For more control, use the interactive script:
+
+```bash
+./scripts/wipe-and-flash.sh /dev/sdX
+```
+
+This script will:
+1. Prompt for confirmation
+2. Wipe old data from the USB
+3. Flash the ISO using Balena Etcher or xorriso
+4. Verify the ISO structure
+
+## Manual Method with Balena Etcher
+
+1. Open Balena Etcher
+2. Click "Flash from file" and select:
+   `bootable-minecraft-server.iso`
+3. Click "Select target" and choose your USB device
+4. Click "Flash!"
+
+## Verifying the Flash
+
+After flashing, verify the USB:
+
+```bash
+# Check if it mounted
+lsblk -f | grep sdX
+
+# View ISO contents (if mounted at /mnt)
+ls /mnt/
+
+# Or use 7z to peek inside
+7z l bootable-minecraft-server.iso
+```
+
+## Expected Output
+
+The USB should contain:
+- `EFI/` - EFI bootloader
+- `boot/` - Boot files  
+- `live/` - Kernel and initramfs
+- `live/filesystem.squashfs` - Debian root filesystem
+- `persistence.conf` - Persistence configuration
+
+## Boot Instructions
+
+1. Insert USB into target computer
+2. Power on and enter BIOS/UEFI (F2, F12, DEL during boot)
+3. Set USB as first boot device
+4. Save and exit
+
+On first boot:
+- Login: `user` (no password)
+- Server starts automatically on `*:25565`
+- Web panel: http://127.0.0.1:8130
+

@@ -61,22 +61,23 @@ fi
 echo "[3/4] Creating GRUB configuration..."
 mkdir -p "$ISO_WORK/boot/grub"
 
+# Note: Removed 'quiet' parameter to show console output for debugging
 cat > "$ISO_WORK/boot/grub/grub.cfg" << 'GRUB_CONFIG'
 set timeout=10
 set default=0
 
 menuentry "Boot Horizon Minecraft Server" {
-    linux /live/vmlinuz boot=live components quiet splash console=ttyS0 systemd.show_status=1 systemd.journald.forward_to_console=1
+    linux /live/vmlinuz boot=live components noautologin loglevel=3 console=ttyS0 systemd.show_status=1 systemd.journald.forward_to_console=1
     initrd /live/initrd.img
 }
 
 menuentry "Boot Horizon Minecraft Server (Safe Mode)" {
-    linux /live/vmlinuz boot=live mem=2G components quiet splash console=ttyS0 systemd.show_status=1 systemd.journald.forward_to_console=1
+    linux /live/vmlinuz boot=live mem=2G components noautologin loglevel=3 console=ttyS0 systemd.show_status=1 systemd.journald.forward_to_console=1
     initrd /live/initrd.img
 }
 
 menuentry "Boot Horizon Minecraft Server (Debug)" {
-    linux /live/vmlinuz boot=live debug components console=ttyS0 systemd.show_status=1 systemd.journald.forward_to_console=1
+    linux /live/vmlinuz boot=live debug components noautologin loglevel=3 console=ttyS0 systemd.show_status=1 systemd.journald.forward_to_console=1
     initrd /live/initrd.img
 }
 GRUB_CONFIG

@@ -8,6 +8,8 @@
 # Build artifacts
 iso/rootfs-debian/
 iso/work/
+iso/work_iso/
+iso/boot/
 tmp/
 
 # Cache

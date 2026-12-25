@@ -61,7 +61,7 @@ fi
 
 # Add port forwarding for Minecraft server (25565 only)
 # Panel is on 127.0.0.1:8130 internally, so we don't forward it
-QEMU_OPTS="$QEMU_OPTS -netdev user,id=net0,hostfwd=tcp::25565-:25565"
+QEMU_OPTS="$QEMU_OPTS -netdev user,id=net0,hostfwd=tcp:127.0.0.1:25565-:25565"
 QEMU_OPTS="$QEMU_OPTS -device virtio-net-pci,netdev=net0"
 
 # Add persistence if available
